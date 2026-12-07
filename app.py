@@ -24,9 +24,15 @@ DATA=seed()
 def dt(x): return datetime.fromisoformat(x.replace("Z","+00:00"))
 def active(d): return d["status"]=="Available" and dt(d["expiry"])>datetime.now(timezone.utc) and dt(d["pickup_by"])>datetime.now(timezone.utc)
 def compile_engine():
- if not BIN.exists() or BIN.stat().st_mtime<SRC.stat().st_mtime:
-  r=subprocess.run(["g++","-std=c++17","-O2",str(SRC),"-o",str(BIN)],capture_output=True,text=True)
-  if r.returncode: raise RuntimeError(r.stderr[-1000:])
+ # Vercel functions use a read-only deployment filesystem. The C++17
+ # executable is compiled during the Vercel build and bundled with the app.
+ if BIN.exists() and os.access(BIN, os.X_OK):
+  return str(BIN)
+ if os.environ.get("VERCEL"):
+  raise RuntimeError("C++17 engine binary is missing from the deployment bundle. Check the Vercel build command.")
+ # Local development fallback: compile the engine on first use.
+ r=subprocess.run(["g++","-std=c++17","-O2",str(SRC),"-o",str(BIN)],capture_output=True,text=True)
+ if r.returncode: raise RuntimeError(r.stderr[-1000:])
  return str(BIN)
 def ranked_matches(d):
  with LOCK:
