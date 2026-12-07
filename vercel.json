@@ -3,7 +3,7 @@
   "buildCommand": "python build.py",
   "functions": {
     "app.py": {
-      "includeFiles": "{foodloop_engine,cpp/foodloop_engine.cpp,templates/**}"
+      "includeFiles": "{foodloop_engine,cpp/foodloop_engine.cpp,templates/**,static/**}"
     }
   }
 }
