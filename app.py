@@ -23,6 +23,50 @@ def seed():
  {"id":"ORG-04","name":"Demo Care Centre","type":"NGO","location":"DHA","categories":["Bakery","Meals","Dairy","Packaged Food"],"capacity":50,"occupied":10,"pickup":False,"preferences":["Dairy"]},
  {"id":"ORG-05","name":"Demo Family Support","type":"Charity","location":"Wapda Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":20,"pickup":True,"preferences":["Vegetables","Fruits"]}],"allocations":[]}
 DATA=seed()
+
+# Predefined academic demo accounts. No public signup is provided.
+DEMO_USERS={
+ "admin":{"password":generate_password_hash("Admin@123"),"role":"admin","name":"FoodLoop Admin"},
+ "donor1":{"password":generate_password_hash("Donor@123"),"role":"donor","name":"Demo Sunrise Bakery","donor":"Demo Sunrise Bakery"},
+ "org1":{"password":generate_password_hash("Org@123"),"role":"organization","name":"Demo Community Kitchen","organization_id":"ORG-02"}
+}
+def login_required(fn):
+ @wraps(fn)
+ def wrapped(*args,**kwargs):
+  if not session.get("user"): return jsonify(error="Please log in first"),401
+  return fn(*args,**kwargs)
+ return wrapped
+def roles_required(*roles):
+ def deco(fn):
+  @wraps(fn)
+  def wrapped(*args,**kwargs):
+   if not session.get("user"): return jsonify(error="Please log in first"),401
+   if session["user"].get("role") not in roles: return jsonify(error="You do not have permission for this action"),403
+   return fn(*args,**kwargs)
+  return wrapped
+ return deco
+@app.route("/login",methods=["GET","POST"])
+def login():
+ if request.method=="GET":
+  if session.get("user"): return redirect(url_for("home"))
+  return render_template("login.html")
+ p=request.get_json(silent=True) or request.form
+ username=(p.get("username") or "").strip().lower(); password=p.get("password") or ""
+ user=DEMO_USERS.get(username)
+ if not user or not check_password_hash(user["password"],password):
+  if request.is_json: return jsonify(error="Invalid username or password"),401
+  return render_template("login.html",error="Invalid username or password"),401
+ session.clear(); session["user"]={k:v for k,v in user.items() if k!="password"}; session["user"]["username"]=username
+ if request.is_json: return jsonify(success=True,role=user["role"],redirect="/")
+ return redirect(url_for("home"))
+@app.post("/logout")
+def logout():
+ session.clear()
+ if request.is_json: return jsonify(success=True,redirect="/login")
+ return redirect(url_for("login"))
+@app.get("/api/session")
+def session_info(): return jsonify(user=session.get("user"))
+
 def dt(x): return datetime.fromisoformat(x.replace("Z","+00:00"))
 def active(d): return d["status"]=="Available" and dt(d["expiry"])>datetime.now(timezone.utc) and dt(d["pickup_by"])>datetime.now(timezone.utc)
 def compile_engine():
@@ -44,7 +88,9 @@ def ranked_matches(d):
   for o in DATA["organizations"]:
    lines.append(f'O|{o["id"]}|{o["name"]}|{o["location"]}|{",".join(o["categories"])}|{o["capacity"]-o["occupied"]}|{int(o["pickup"])}|{",".join(o["preferences"])}')
   lines += [f"E|{a}|{b}|{w}" for a,b,w in EDGES]
-  p=subprocess.run([compile_engine()],input="\n".join(lines)+"\n",capture_output=True,text=True,timeout=8)
+  p=subprocess.run([compile_engine()],input="
+".join(lines)+"
+",capture_output=True,text=True,timeout=8)
   if p.returncode: raise RuntimeError(p.stderr or "C++ engine failed")
   result=[]
   for row in p.stdout.splitlines():
@@ -54,32 +100,51 @@ def ranked_matches(d):
     if o: result.append({"organization":o,"distance":round(float(z[3]),1),"score":round(float(z[4]),2)})
   return sorted(result,key=lambda x:x["score"],reverse=True)
 @app.get("/")
-def home():\n if not session.get("user"): return redirect(url_for("login"))\n return render_template("index.html")
+def home():
+ if not session.get("user"): return redirect(url_for("login"))
+ return render_template("index.html")
 @app.get("/api/health")
 def health():
  try: compile_engine(); return jsonify(ok=True,engine="C++17 ready",demo=True)
  except Exception as e: return jsonify(ok=False,error=str(e)),500
 @app.get("/api/data")
+@login_required
 def data():
- ordered=sorted([d for d in DATA["donations"] if active(d)],key=lambda x:dt(x["expiry"]))
- return jsonify(donations=DATA["donations"],organizations=DATA["organizations"],allocations=DATA["allocations"],categories=CATS,available_count=len(ordered),demo=True)
+ user=session["user"]; role=user["role"]
+ donations=DATA["donations"]; organizations=DATA["organizations"]; allocations=DATA["allocations"]
+ if role=="donor":
+  donations=[d for d in donations if d["donor"]==user.get("donor")]; organizations=[]; allocations=[]
+ elif role=="organization":
+  organizations=[o for o in organizations if o["id"]==user.get("organization_id")]
+  allocations=[x for x in allocations if x["organization"]==user["name"]]
+  donations=[d for d in donations if active(d)]
+ ordered=sorted([d for d in donations if active(d)],key=lambda x:dt(x["expiry"]))
+ return jsonify(donations=donations,organizations=organizations,allocations=allocations,categories=CATS,available_count=len(ordered),demo=True,user=user)
 @app.get("/api/matches/<did>")
+@roles_required("admin","organization")
 def get_matches(did):
  d=next((x for x in DATA["donations"] if x["id"]==did),None)
  if not d: return jsonify(error="Donation not found"),404
  if not active(d): return jsonify(error="Expired, pickup deadline passed, or already allocated."),400
- try:\n  matches=ranked_matches(d)\n  if session["user"]["role"]=="organization": matches=[m for m in matches if m["organization"]["id"]==session["user"].get("organization_id")]\n  return jsonify(donation=d,matches=matches,engine="C++17")
+ try:
+  matches=ranked_matches(d)
+  if session["user"]["role"]=="organization": matches=[m for m in matches if m["organization"]["id"]==session["user"].get("organization_id")]
+  return jsonify(donation=d,matches=matches,engine="C++17")
  except Exception as e: return jsonify(error=str(e)),500
 @app.post("/api/allocate")
+@roles_required("admin","organization")
 def allocate():
  p=request.get_json(silent=True) or {}; d=next((x for x in DATA["donations"] if x["id"]==p.get("donation_id")),None); o=next((x for x in DATA["organizations"] if x["id"]==p.get("organization_id")),None)
- if not d or not o: return jsonify(error="Invalid demo record"),400\n if session["user"]["role"]=="organization" and o["id"]!=session["user"].get("organization_id"): return jsonify(error="Organizations can only allocate to their own account"),403
+ if not d or not o: return jsonify(error="Invalid demo record"),400
+ if session["user"]["role"]=="organization" and o["id"]!=session["user"].get("organization_id"): return jsonify(error="Organizations can only allocate to their own account"),403
+ if session["user"]["role"]=="organization" and o["id"]!=session["user"].get("organization_id"): return jsonify(error="Organizations can only allocate to their own account"),403
  if not active(d): return jsonify(error="Donation is no longer available"),400
  if not any(x["organization"]["id"]==o["id"] for x in ranked_matches(d)): return jsonify(error="Organization is not eligible in C++ matching results"),400
  d["status"]="Allocated"; o["occupied"]+=d["quantity"]
  rec={"id":f"AL-{1001+len(DATA['allocations'])}","item":d["item"],"organization":o["name"],"quantity":d["quantity"],"unit":d["unit"],"allocated_at":datetime.now(timezone.utc).isoformat(),"status":"Allocated"}
  DATA["allocations"].append(rec); return jsonify(success=True,allocation=rec)
 @app.post("/api/reset")
+@roles_required("admin")
 def reset():
  global DATA; DATA=seed(); return jsonify(success=True,message="Demo records reset")
 if __name__=="__main__": app.run(host="0.0.0.0",port=int(os.environ.get("PORT",5000)))
