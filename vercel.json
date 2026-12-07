@@ -5,11 +5,5 @@
     "app.py": {
       "includeFiles": "{foodloop_engine,cpp/foodloop_engine.cpp,templates/**,static/**}"
     }
-  },
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/app.py"
-    }
-  ]
+  }
 }
