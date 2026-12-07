@@ -88,9 +88,7 @@ def ranked_matches(d):
   for o in DATA["organizations"]:
    lines.append(f'O|{o["id"]}|{o["name"]}|{o["location"]}|{",".join(o["categories"])}|{o["capacity"]-o["occupied"]}|{int(o["pickup"])}|{",".join(o["preferences"])}')
   lines += [f"E|{a}|{b}|{w}" for a,b,w in EDGES]
-  p=subprocess.run([compile_engine()],input="
-".join(lines)+"
-",capture_output=True,text=True,timeout=8)
+  p=subprocess.run([compile_engine()],input="\n".join(lines)+"\n",capture_output=True,text=True,timeout=8)
   if p.returncode: raise RuntimeError(p.stderr or "C++ engine failed")
   result=[]
   for row in p.stdout.splitlines():
