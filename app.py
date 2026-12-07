@@ -59,7 +59,7 @@ def login():
  session.clear(); session["user"]={k:v for k,v in user.items() if k!="password"}; session["user"]["username"]=username
  if request.is_json: return jsonify(success=True,role=user["role"],redirect="/")
  return redirect(url_for("home"))
-@app.post("/logout")
+@app.route("/logout",methods=["GET","POST"])
 def logout():
  session.clear()
  if request.is_json: return jsonify(success=True,redirect="/login")
