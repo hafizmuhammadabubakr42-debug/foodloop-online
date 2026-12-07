@@ -1,8 +1,10 @@
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, session, redirect, url_for
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import subprocess, threading, os
-app=Flask(__name__); ROOT=Path(__file__).resolve().parent; SRC=ROOT/"cpp/foodloop_engine.cpp"; BIN=ROOT/"foodloop_engine"; LOCK=threading.Lock()
+from functools import wraps
+from werkzeug.security import check_password_hash, generate_password_hash
+app=Flask(__name__); app.secret_key=os.environ.get("SECRET_KEY", "foodloop-academic-demo-change-before-production"); ROOT=Path(__file__).resolve().parent; SRC=ROOT/"cpp/foodloop_engine.cpp"; BIN=ROOT/"foodloop_engine"; LOCK=threading.Lock()
 CATS=["Bakery","Dairy","Fruits","Vegetables","Meals","Packaged Food"]
 EDGES=[("Gulberg","Garden Town",5),("Gulberg","DHA",8),("Gulberg","Model Town",7),("Garden Town","Faisal Town",4),("Garden Town","Model Town",5),("Faisal Town","Johar Town",6),("Model Town","Johar Town",7),("Johar Town","Wapda Town",5),("Johar Town","Iqbal Town",6),("Iqbal Town","Wapda Town",4),("DHA","Model Town",9),("DHA","Faisal Town",10)]
 def future(h): return (datetime.now(timezone.utc)+timedelta(hours=h)).isoformat()
@@ -52,7 +54,7 @@ def ranked_matches(d):
     if o: result.append({"organization":o,"distance":round(float(z[3]),1),"score":round(float(z[4]),2)})
   return sorted(result,key=lambda x:x["score"],reverse=True)
 @app.get("/")
-def home(): return render_template("index.html")
+def home():\n if not session.get("user"): return redirect(url_for("login"))\n return render_template("index.html")
 @app.get("/api/health")
 def health():
  try: compile_engine(); return jsonify(ok=True,engine="C++17 ready",demo=True)
@@ -66,12 +68,12 @@ def get_matches(did):
  d=next((x for x in DATA["donations"] if x["id"]==did),None)
  if not d: return jsonify(error="Donation not found"),404
  if not active(d): return jsonify(error="Expired, pickup deadline passed, or already allocated."),400
- try: return jsonify(donation=d,matches=ranked_matches(d),engine="C++17")
+ try:\n  matches=ranked_matches(d)\n  if session["user"]["role"]=="organization": matches=[m for m in matches if m["organization"]["id"]==session["user"].get("organization_id")]\n  return jsonify(donation=d,matches=matches,engine="C++17")
  except Exception as e: return jsonify(error=str(e)),500
 @app.post("/api/allocate")
 def allocate():
  p=request.get_json(silent=True) or {}; d=next((x for x in DATA["donations"] if x["id"]==p.get("donation_id")),None); o=next((x for x in DATA["organizations"] if x["id"]==p.get("organization_id")),None)
- if not d or not o: return jsonify(error="Invalid demo record"),400
+ if not d or not o: return jsonify(error="Invalid demo record"),400\n if session["user"]["role"]=="organization" and o["id"]!=session["user"].get("organization_id"): return jsonify(error="Organizations can only allocate to their own account"),403
  if not active(d): return jsonify(error="Donation is no longer available"),400
  if not any(x["organization"]["id"]==o["id"] for x in ranked_matches(d)): return jsonify(error="Organization is not eligible in C++ matching results"),400
  d["status"]="Allocated"; o["occupied"]+=d["quantity"]
