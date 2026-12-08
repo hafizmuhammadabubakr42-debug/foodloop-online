@@ -162,15 +162,32 @@ def create_donation():
 @app.post("/api/allocate")
 @roles_required("admin","organization")
 def allocate():
- p=request.get_json(silent=True) or {}; d=next((x for x in DATA["donations"] if x["id"]==p.get("donation_id")),None); o=next((x for x in DATA["organizations"] if x["id"]==p.get("organization_id")),None)
+ p=request.get_json(silent=True) or {}
+ did=p.get("donation_id"); oid=p.get("organization_id")
+ try: quantity=int(p.get("quantity"))
+ except (TypeError,ValueError): return jsonify(error="Please enter a valid allocation quantity."),400
+ d=next((x for x in DATA["donations"] if x["id"]==did),None)
+ o=next((x for x in DATA["organizations"] if x["id"]==oid),None)
  if not d or not o: return jsonify(error="Invalid demo record"),400
- if session["user"]["role"]=="organization" and o["id"]!=session["user"].get("organization_id"): return jsonify(error="Organizations can only allocate to their own account"),403
- if session["user"]["role"]=="organization" and o["id"]!=session["user"].get("organization_id"): return jsonify(error="Organizations can only allocate to their own account"),403
+ if session["user"]["role"]=="organization" and o["id"]!=session["user"].get("organization_id"):
+  return jsonify(error="Organizations can only allocate to their own account"),403
  if not active(d): return jsonify(error="Donation is no longer available"),400
- if not any(x["organization"]["id"]==o["id"] for x in ranked_matches(d)): return jsonify(error="Organization is not eligible in C++ matching results"),400
- d["status"]="Allocated"; o["occupied"]+=d["quantity"]
- rec={"id":f"AL-{1001+len(DATA['allocations'])}","item":d["item"],"organization":o["name"],"quantity":d["quantity"],"unit":d["unit"],"allocated_at":datetime.now(timezone.utc).isoformat(),"status":"Allocated"}
- DATA["allocations"].append(rec); return jsonify(success=True,allocation=rec)
+ matches=ranked_matches(d)
+ if not any(x["organization"]["id"]==o["id"] for x in matches):
+  return jsonify(error="Organization is not eligible in C++ matching results"),400
+ with LOCK:
+  remaining_capacity=o["capacity"]-o["occupied"]
+  if quantity<=0: return jsonify(error="Allocation quantity must be at least 1."),400
+  if quantity>d["quantity"]: return jsonify(error=f"Only {d['quantity']} {d['unit']} remain in this donation."),400
+  if quantity>remaining_capacity: return jsonify(error=f"Organization capacity allows only {remaining_capacity} more units."),400
+  if not active(d): return jsonify(error="Donation is no longer available"),400
+  d["quantity"]-=quantity
+  if d["quantity"]==0: d["status"]="Allocated"
+  o["occupied"]+=quantity
+  rec={"id":f"AL-{1001+len(DATA['allocations'])}","donation_id":d["id"],"item":d["item"],"organization":o["name"],"quantity":quantity,"unit":d["unit"],"allocated_at":datetime.now(timezone.utc).isoformat(),"status":"Allocated"}
+  DATA["allocations"].append(rec)
+  return jsonify(success=True,allocation=rec,remaining_quantity=d["quantity"],donation_status=d["status"])
+
 @app.post("/api/reset")
 @roles_required("admin")
 def reset():
