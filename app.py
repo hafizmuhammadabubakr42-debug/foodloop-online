@@ -282,5 +282,6 @@ def allocate
 @app.post("/api/reset")
 @roles_required("admin")
 def reset():
+ if session["user"].get("admin_level")!="owner": return jsonify(error="Only the main admin can reset demo data."),403
  global DATA; DATA=seed(); return jsonify(success=True,message="Demo records reset")
 if __name__=="__main__": app.run(host="0.0.0.0",port=int(os.environ.get("PORT",5000)))
