@@ -133,3 +133,59 @@ main{max-width:1600px;padding:34px 38px 22px}
 
 /* Keep the dashboard canvas focused: its own title replaces the generic page intro */
 main:has(.dashboard-head)>.heading,main:has(.dashboard-head)>.notice{display:none}
+
+
+/* Unified professional workspace styling for donor, organization and admin pages */
+.panel{background:#fff;border:1px solid #e5ece7;border-radius:15px;padding:21px;margin:0 0 17px;box-shadow:0 4px 18px #173d2506}
+.panel>h2{font:800 17px Manrope;color:#1b3027;margin:0 0 8px;letter-spacing:-.35px}
+.panel>p.muted{font-size:11px;line-height:1.65}
+.section-hero{box-shadow:0 5px 20px #173d2507}
+.cards,.categorygrid{gap:14px}
+.card{background:#fff;border:1px solid #e5ece7;border-radius:13px;padding:18px;box-shadow:0 4px 15px #173d2506;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:0 9px 22px #173d2510}
+.card h3{font:800 15px Manrope;color:#20372b;margin:10px 0 7px}
+.card p{font-size:11px;line-height:1.65;color:#77867d}
+.search{display:flex;gap:9px;align-items:center;margin:13px 0 16px}
+.search input,.search select{min-width:0;flex:1;padding:12px 13px;border:1px solid #dfe8e2;border-radius:9px;background:#fff;font:12px 'DM Sans';outline:none}
+.search input:focus,.search select:focus{border-color:#4b9a73;box-shadow:0 0 0 3px #187c5712}
+.tablewrap{border:1px solid #e8eee9;border-radius:11px;overflow:auto;background:#fff}
+table{width:100%;border-collapse:separate;border-spacing:0}
+thead th{position:sticky;top:0;background:#f6f9f7;color:#738279;font-size:9px;letter-spacing:.7px;font-weight:800;padding:13px 12px;text-align:left;white-space:nowrap}
+tbody td{padding:13px 12px;border-top:1px solid #edf1ee;font-size:11px;color:#425349;vertical-align:middle}
+tbody tr:hover{background:#fbfdfb}
+.btn{border-radius:8px;font-weight:800;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px #187c5720}
+.donation-form{gap:15px}
+.donation-form label{font-size:11px;color:#53645a}
+.donation-form input,.donation-form select{padding:12px 13px;border:1px solid #dfe8e2;border-radius:9px;font:12px 'DM Sans';outline:none}
+.donation-form input:focus,.donation-form select:focus{border-color:#4b9a73;box-shadow:0 0 0 3px #187c5712}
+.progress{height:8px;background:#edf2ee;border-radius:20px;overflow:hidden;margin:13px 0 8px}
+.progress i{height:100%;display:block;background:linear-gradient(90deg,#168052,#63b887);border-radius:20px}
+.allocation-modal-backdrop{position:fixed;inset:0;z-index:1000;background:#10251ccc;backdrop-filter:blur(5px);display:grid;place-items:center;padding:18px}
+.allocation-modal{position:relative;width:min(100%,460px);background:#fff;border:1px solid #e2ebe4;border-radius:18px;padding:27px;box-shadow:0 24px 80px #07170e55;animation:allocationPop .18s ease-out}
+@keyframes allocationPop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.allocation-modal h3{font:800 23px Manrope;letter-spacing:-.6px;color:#193329;margin:9px 35px 5px 0}
+.allocation-modal>.muted{font-size:11px;line-height:1.6}
+.modal-close{position:absolute;right:14px;top:12px;width:34px;height:34px;border:0;border-radius:9px;background:#f0f5f1;color:#43564a;font-size:23px;cursor:pointer}
+.allocation-modal-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}
+.allocation-modal-stats>div{padding:13px;background:#f5f9f6;border:1px solid #e8f0ea;border-radius:10px;display:grid;gap:6px}
+.allocation-modal-stats small{font-size:9px;color:#829087;font-weight:700}
+.allocation-modal-stats b{font:800 16px Manrope;color:#1b6848}
+.quick-quantity-label{display:block;font-size:11px;font-weight:800;color:#526258}
+.quick-quantity-control{display:flex;align-items:center;gap:8px;margin-top:9px}
+.quick-quantity-control button{width:43px;height:43px;border:1px solid #dfe9e2;border-radius:9px;background:#f6faf7;color:#176746;font-size:22px;font-weight:700;cursor:pointer}
+.quick-quantity-control input{height:43px;flex:1;min-width:0;border:1px solid #dfe9e2;border-radius:9px;text-align:center;font:800 17px Manrope;color:#1c3428}
+.quick-quantity-hint{font-size:10px;margin:8px 0 17px}
+.quick-allocate-submit{width:100%;min-height:46px;font-size:11px}
+@media(max-width:620px){
+ .panel{padding:14px;border-radius:12px}
+ .panel>h2{font-size:15px}
+ .cards,.categorygrid{gap:9px}
+ .search{flex-direction:column;align-items:stretch}
+ .search input,.search select{width:100%;flex:auto}
+ .tablewrap{border-radius:9px}
+ thead th{padding:11px 9px;font-size:8px}
+ tbody td{padding:11px 9px;font-size:10px}
+ .allocation-modal{padding:22px 18px;border-radius:15px}
+ .allocation-modal h3{font-size:20px}
+}
