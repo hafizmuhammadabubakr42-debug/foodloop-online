@@ -29,7 +29,7 @@ def seed():
  donations=[]; idx=101
  for cat,items in examples.items():
   for j,(item,unit) in enumerate(items):
-   h=3+((idx*7)%68)
+   h=24+((idx*7)%168)
    donations.append({"id":f"FD-{idx}","donor":donors[(idx-101)%len(donors)],"item":item,"category":cat,"quantity":10+(idx%31),"unit":unit,"location":places[idx%len(places)],"expiry":future(h),"pickup_by":future(max(1,h-1)),"status":"Available"})
    idx+=1
  organizations=[
@@ -204,7 +204,9 @@ def data():
   allocations=[x for x in allocations if x["organization"]==user["name"]]
   donations=[d for d in donations if active(d)]
  ordered=sorted([d for d in donations if active(d)],key=lambda x:dt(x["expiry"]))
- return jsonify(donations=donations,organizations=organizations,allocations=allocations,categories=CATS,available_count=len(ordered),demo=True,user=user)
+ donor_directory=sorted({d["donor"] for d in DATA["donations"]})
+ if role=="donor": donor_directory=[user.get("donor")]
+ return jsonify(donations=donations,organizations=organizations,allocations=allocations,categories=CATS,donors=donor_directory,available_count=len(ordered),demo=True,user=user)
 @app.get("/api/matches/<did>")
 @roles_required("admin","organization")
 def get_matches(did):
