@@ -43,11 +43,6 @@ def seed():
  {"id":"ORG-08","name":"Demo Edhi Support Kitchen","type":"Support Kitchen","location":"DHA","capacity":80,"occupied":24},
  {"id":"ORG-09","name":"Demo Helping Hands Shelter","type":"Shelter","location":"Garden Town","capacity":50,"occupied":9},
  {"id":"ORG-10","name":"Demo Noor Food Centre","type":"Food Centre","location":"Faisal Town","capacity":45,"occupied":14},
- {"id":"ORG-11","name":"Demo Umeed Foundation","type":"NGO","location":"Johar Town","capacity":70,"occupied":21},
- {"id":"ORG-12","name":"Demo Insaniyat Welfare Trust","type":"Welfare Trust","location":"Iqbal Town","capacity":60,"occupied":16},
- {"id":"ORG-13","name":"Demo Community Care Home","type":"Care Home","location":"Wapda Town","capacity":48,"occupied":11},
- {"id":"ORG-14","name":"Demo Khana Ghar","type":"Community Kitchen","location":"Garden Town","capacity":75,"occupied":20},
- {"id":"ORG-15","name":"Demo Hope & Health Centre","type":"NGO","location":"Model Town","capacity":58,"occupied":13}
  ]
  for o in organizations:
   o["categories"]=CATS.copy(); o["pickup"]=True; o["preferences"]=CATS[:3]
@@ -55,7 +50,7 @@ def seed():
 
 DATA=seed()
 
-# Predefined academic demo accounts: 3 admins, 15 organizations, 30 donors.
+# Predefined academic demo accounts: 3 admins, 10 organizations, 30 donors.
 # Passwords are intentionally demo-only; see DEMO_ACCOUNT_CREDENTIALS.csv.
 _ACCOUNT_ROWS = [
     ("admin01", "Admin@2026-01", "admin", "FoodLoop Main Admin", None),
@@ -71,11 +66,6 @@ _ACCOUNT_ROWS = [
     ("org08", "Org@2026-08", "organization", "Demo Edhi Support Kitchen", "ORG-08"),
     ("org09", "Org@2026-09", "organization", "Demo Helping Hands Shelter", "ORG-09"),
     ("org10", "Org@2026-10", "organization", "Demo Noor Food Centre", "ORG-10"),
-    ("org11", "Org@2026-11", "organization", "Demo Umeed Foundation", "ORG-11"),
-    ("org12", "Org@2026-12", "organization", "Demo Insaniyat Welfare Trust", "ORG-12"),
-    ("org13", "Org@2026-13", "organization", "Demo Community Care Home", "ORG-13"),
-    ("org14", "Org@2026-14", "organization", "Demo Khana Ghar", "ORG-14"),
-    ("org15", "Org@2026-15", "organization", "Demo Hope & Health Centre", "ORG-15"),
     ("donor01", "Donor@2026-01", "donor", "Demo Sunrise Bakery", None),
     ("donor02", "Donor@2026-02", "donor", "Demo Green Basket", None),
     ("donor03", "Donor@2026-03", "donor", "Demo City Kitchen", None),
