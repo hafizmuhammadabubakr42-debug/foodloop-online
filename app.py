@@ -201,7 +201,7 @@ def home():
  return render_template("index.html")
 @app.get("/api/health")
 def health():
- try: compile_engine(); return jsonify(ok=True,engine="C++17 ready",demo=True)
+ try: compile_engine(); return jsonify(ok=True,engine="C++17 ready",supabase_configured=supabase_configured(),demo=True)
  except Exception as e: return jsonify(ok=False,error=str(e)),500
 @app.get("/api/data")
 @login_required
@@ -272,6 +272,8 @@ def create_donation():
 def allocate():
  if session["user"]["role"]=="admin" and session["user"].get("admin_level")=="reports":
   return jsonify(error="This admin account has view-only report access."),403
+ if not supabase_configured():
+  return jsonify(error="Allocation paused: Supabase is not configured in this deployment. Check SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel Production environment variables, then redeploy."),503
  p=request.get_json(silent=True) or {}; did=p.get("donation_id"); oid=p.get("organization_id")
  try: quantity=int(p.get("quantity"))
  except (TypeError,ValueError): return jsonify(error="Please enter a valid allocation quantity."),400
