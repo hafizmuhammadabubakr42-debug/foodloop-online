@@ -1,7 +1,8 @@
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import subprocess, threading, os
+import subprocess, threading, os, uuid
+from supabase_store import configured as supabase_configured, list_allocations as supabase_list_allocations, save_allocation as supabase_save_allocation
 from functools import wraps
 from werkzeug.security import check_password_hash, generate_password_hash
 app=Flask(__name__); app.secret_key=os.environ.get("SECRET_KEY", "foodloop-academic-demo-change-before-production"); ROOT=Path(__file__).resolve().parent; SRC=ROOT/"cpp/foodloop_engine.cpp"; BIN=ROOT/"foodloop_engine"; LOCK=threading.Lock()
@@ -187,11 +188,18 @@ def health():
 def data():
  user=session["user"]; role=user["role"]
  donations=DATA["donations"]; organizations=DATA["organizations"]; allocations=DATA["allocations"]
+ try:
+  if supabase_configured():
+   allocations=supabase_list_allocations(role,user)
+ except Exception as e:
+  app.logger.exception("Could not load Supabase allocation history")
+  return jsonify(error="Allocation history is temporarily unavailable. "+str(e)),503
  if role=="donor":
-  donations=[d for d in donations if d["donor"]==user.get("donor")]; organizations=[]; allocations=[]
+  donations=[d for d in donations if d["donor"]==user.get("donor")]; organizations=[]
+  if not supabase_configured(): allocations=[x for x in allocations if x.get("donor")==user.get("donor")]
  elif role=="organization":
   organizations=[o for o in organizations if o["id"]==user.get("organization_id")]
-  allocations=[x for x in allocations if x["organization"]==user["name"]]
+  if not supabase_configured(): allocations=[x for x in allocations if x["organization"]==user["name"]]
   donations=[d for d in donations if active(d)]
  ordered=sorted([d for d in donations if active(d)],key=lambda x:dt(x["expiry"]))
  donor_directory=sorted({d["donor"] for d in DATA["donations"]})
@@ -261,10 +269,18 @@ def allocate():
   if quantity>d["quantity"]: return jsonify(error=f"Only {d['quantity']} {d['unit']} remain in this donation."),400
   if quantity>remaining_capacity: return jsonify(error=f"Organization capacity allows only {remaining_capacity} more units."),400
   if not active(d): return jsonify(error="Donation is no longer available"),400
+  rec={"id":"AL-"+uuid.uuid4().hex[:10].upper(),"donation_id":d["id"],"item":d["item"],"donor":d.get("donor",""),"organization":o["name"],"quantity":quantity,"unit":d["unit"],"allocated_at":datetime.now(timezone.utc).isoformat(),"status":"Allocated"}
+  # Persist the audit record before confirming the allocation to the client.
+  # The service-role key is used only on the server, never in browser code.
+  if supabase_configured():
+   try:
+    supabase_save_allocation(rec)
+   except Exception as e:
+    app.logger.exception("Supabase allocation write failed")
+    return jsonify(error="Allocation was not completed because history could not be saved. "+str(e)),503
   d["quantity"]-=quantity
   if d["quantity"]==0: d["status"]="Allocated"
   o["occupied"]+=quantity
-  rec={"id":f"AL-{1001+len(DATA['allocations'])}","donation_id":d["id"],"item":d["item"],"organization":o["name"],"quantity":quantity,"unit":d["unit"],"allocated_at":datetime.now(timezone.utc).isoformat(),"status":"Allocated"}
   DATA["allocations"].append(rec)
   return jsonify(success=True,allocation=rec,remaining_quantity=d["quantity"],donation_status=d["status"])
 
