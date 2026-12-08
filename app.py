@@ -5,33 +5,54 @@ import subprocess, threading, os
 from functools import wraps
 from werkzeug.security import check_password_hash, generate_password_hash
 app=Flask(__name__); app.secret_key=os.environ.get("SECRET_KEY", "foodloop-academic-demo-change-before-production"); ROOT=Path(__file__).resolve().parent; SRC=ROOT/"cpp/foodloop_engine.cpp"; BIN=ROOT/"foodloop_engine"; LOCK=threading.Lock()
-CATS=["Bakery","Dairy","Fruits","Vegetables","Meals","Packaged Food"]
+CATS=["Bakery","Dairy","Fruits","Vegetables","Meals","Packaged Food","Grains & Rice","Beverages","Snacks","Frozen Food","Canned & Preserved","Protein & Meat"]
 EDGES=[("Gulberg","Garden Town",5),("Gulberg","DHA",8),("Gulberg","Model Town",7),("Garden Town","Faisal Town",4),("Garden Town","Model Town",5),("Faisal Town","Johar Town",6),("Model Town","Johar Town",7),("Johar Town","Wapda Town",5),("Johar Town","Iqbal Town",6),("Iqbal Town","Wapda Town",4),("DHA","Model Town",9),("DHA","Faisal Town",10)]
 def future(h): return (datetime.now(timezone.utc)+timedelta(hours=h)).isoformat()
 def seed():
- return {"donations":[
- {"id":"FD-101","donor":"Demo Sunrise Bakery","item":"Fresh Bread Loaves","category":"Bakery","quantity":30,"unit":"loaves","location":"Gulberg","expiry":future(5),"pickup_by":future(3),"status":"Available"},
- {"id":"FD-102","donor":"Demo Green Basket","item":"Seasonal Apples","category":"Fruits","quantity":18,"unit":"kg","location":"Model Town","expiry":future(12),"pickup_by":future(8),"status":"Available"},
- {"id":"FD-103","donor":"Demo City Kitchen","item":"Cooked Rice Meals","category":"Meals","quantity":25,"unit":"portions","location":"Johar Town","expiry":future(3),"pickup_by":future(2),"status":"Available"},
- {"id":"FD-104","donor":"Demo Dairy Corner","item":"Yogurt Packs","category":"Dairy","quantity":12,"unit":"packs","location":"DHA","expiry":future(24),"pickup_by":future(18),"status":"Available"},
- {"id":"FD-105","donor":"Demo Veg Mart","item":"Mixed Vegetables","category":"Vegetables","quantity":22,"unit":"kg","location":"Iqbal Town","expiry":future(9),"pickup_by":future(6),"status":"Available"},
- {"id":"FD-106","donor":"Demo Snack House","item":"Packaged Snack Boxes","category":"Packaged Food","quantity":40,"unit":"boxes","location":"Garden Town","expiry":future(48),"pickup_by":future(36),"status":"Available"}],
- "organizations":[
- {"id":"ORG-01","name":"Demo Hope Shelter","type":"Shelter","location":"Garden Town","categories":["Bakery","Meals","Fruits"],"capacity":70,"occupied":25,"pickup":True,"preferences":["Bakery","Meals"]},
- {"id":"ORG-02","name":"Demo Community Kitchen","type":"Community Kitchen","location":"Johar Town","categories":["Meals","Vegetables","Dairy"],"capacity":60,"occupied":15,"pickup":True,"preferences":["Meals","Vegetables"]},
- {"id":"ORG-03","name":"Demo Food Bank","type":"Food Bank","location":"Model Town","categories":["Bakery","Dairy","Fruits","Vegetables","Packaged Food"],"capacity":100,"occupied":58,"pickup":True,"preferences":["Fruits","Dairy"]},
- {"id":"ORG-04","name":"Demo Care Centre","type":"NGO","location":"DHA","categories":["Bakery","Meals","Dairy","Packaged Food"],"capacity":50,"occupied":10,"pickup":False,"preferences":["Dairy"]},
- {"id":"ORG-05","name":"Demo Family Support","type":"Charity","location":"Wapda Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":20,"pickup":True,"preferences":["Vegetables","Fruits"]},
- {"id":"ORG-06","name":"Demo Rahma Welfare Centre","type":"Welfare Centre","location":"Gulberg","categories":["Bakery","Meals","Fruits"],"capacity":55,"occupied":12,"pickup":True,"preferences":["Bakery","Meals"]},
- {"id":"ORG-07","name":"Demo Al-Khidmat Community Hub","type":"Community Hub","location":"Model Town","categories":["Meals","Vegetables","Dairy"],"capacity":65,"occupied":18,"pickup":True,"preferences":["Meals","Vegetables"]},
- {"id":"ORG-08","name":"Demo Edhi Support Kitchen","type":"Support Kitchen","location":"DHA","categories":["Bakery","Dairy","Fruits","Packaged Food"],"capacity":80,"occupied":24,"pickup":True,"preferences":["Fruits","Dairy"]},
- {"id":"ORG-09","name":"Demo Helping Hands Shelter","type":"Shelter","location":"Garden Town","categories":["Bakery","Meals","Vegetables"],"capacity":50,"occupied":9,"pickup":True,"preferences":["Bakery","Vegetables"]},
- {"id":"ORG-10","name":"Demo Noor Food Centre","type":"Food Centre","location":"Faisal Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":14,"pickup":True,"preferences":["Vegetables","Fruits"]},
- {"id":"ORG-11","name":"Demo Umeed Foundation","type":"NGO","location":"Johar Town","categories":["Bakery","Meals","Dairy"],"capacity":70,"occupied":21,"pickup":False,"preferences":["Meals","Dairy"]},
- {"id":"ORG-12","name":"Demo Insaniyat Welfare Trust","type":"Welfare Trust","location":"Iqbal Town","categories":["Fruits","Vegetables","Dairy"],"capacity":60,"occupied":16,"pickup":True,"preferences":["Fruits","Vegetables"]},
- {"id":"ORG-13","name":"Demo Community Care Home","type":"Care Home","location":"Wapda Town","categories":["Bakery","Meals","Packaged Food"],"capacity":48,"occupied":11,"pickup":True,"preferences":["Bakery","Meals"]},
- {"id":"ORG-14","name":"Demo Khana Ghar","type":"Community Kitchen","location":"Garden Town","categories":["Meals","Vegetables","Dairy","Fruits"],"capacity":75,"occupied":20,"pickup":True,"preferences":["Meals","Vegetables"]},
- {"id":"ORG-15","name":"Demo Hope & Health Centre","type":"NGO","location":"Model Town","categories":["Bakery","Dairy","Packaged Food"],"capacity":58,"occupied":13,"pickup":True,"preferences":["Dairy","Packaged Food"]}],"allocations":[]}
+ # 120 fictional demo listings: 10 items in each of the 12 categories.
+ donors=["Demo Sunrise Bakery","Demo Green Basket","Demo City Kitchen","Demo Dairy Corner","Demo Veg Mart","Demo Snack House","Demo Fresh Mart","Demo Daily Bakes","Demo Family Restaurant","Demo Lahore Bakers","Demo Green Harvest","Demo Meal Share","Demo Sweet Oven","Demo Farm Fresh","Demo Healthy Kitchen","Demo Food Point","Demo Fresh Choice","Demo Urban Bakery","Demo Dairy Delight","Demo Veggie World","Demo Community Meals","Demo Harvest Hub","Demo Bakers Street","Demo Nourish Foods","Demo Sunrise Cafe","Demo Organic Basket","Demo Tasty Corner","Demo Fresh Express","Demo Good Food Store","Demo Hope Foods"]
+ places=["Gulberg","Garden Town","DHA","Model Town","Faisal Town","Johar Town","Iqbal Town","Wapda Town"]
+ examples={
+ "Bakery":[("Fresh Bread Loaves","loaves"),("Whole Wheat Bread","loaves"),("Burger Buns","packs"),("Croissants","pieces"),("Dinner Rolls","packs"),("Plain Muffins","pieces"),("Milk Bread","loaves"),("Pita Bread","packs"),("Rusk Packs","packs"),("Fresh Bagels","pieces")],
+ "Dairy":[("Milk Packs","litres"),("Yogurt Packs","packs"),("Cheese Blocks","kg"),("Butter Packs","packs"),("Cream Cups","cups"),("Lassi Bottles","bottles"),("Paneer Packs","kg"),("Curd Containers","containers"),("Flavoured Milk","bottles"),("Buttermilk Packs","litres")],
+ "Fruits":[("Seasonal Apples","kg"),("Fresh Bananas","dozens"),("Oranges","kg"),("Mangoes","kg"),("Guavas","kg"),("Pomegranates","kg"),("Grapes","kg"),("Watermelons","pieces"),("Pears","kg"),("Papayas","pieces")],
+ "Vegetables":[("Mixed Vegetables","kg"),("Potatoes","kg"),("Fresh Tomatoes","kg"),("Onions","kg"),("Spinach Bundles","bundles"),("Carrots","kg"),("Cucumbers","kg"),("Cauliflower","pieces"),("Peas","kg"),("Bell Peppers","kg")],
+ "Meals":[("Cooked Rice Meals","portions"),("Vegetable Biryani","portions"),("Chicken Rice Boxes","boxes"),("Daal Chawal","portions"),("Pasta Meals","boxes"),("Vegetable Curry","portions"),("Lunch Meal Boxes","boxes"),("Chickpea Curry","portions"),("Fresh Roti Packs","packs"),("Dinner Meal Boxes","boxes")],
+ "Packaged Food":[("Packaged Snack Boxes","boxes"),("Cereal Packs","packs"),("Biscuit Packs","packs"),("Pasta Packets","packs"),("Breakfast Bars","bars"),("Cracker Boxes","boxes"),("Oatmeal Packs","packs"),("Peanut Butter Jars","jars"),("Jam Jars","jars"),("Tea Biscuit Packs","packs")],
+ "Grains & Rice":[("Basmati Rice Bags","kg"),("Wheat Flour Bags","kg"),("Lentil Packs","kg"),("Chickpeas","kg"),("White Rice Packs","kg"),("Oats Bags","kg"),("Barley Packs","kg"),("Cornmeal Bags","kg"),("Red Beans","kg"),("Brown Rice Packs","kg")],
+ "Beverages":[("Bottled Water","bottles"),("Orange Juice","litres"),("Apple Juice","litres"),("Mango Drink","bottles"),("Lemonade Bottles","bottles"),("Milkshake Bottles","bottles"),("Iced Tea","bottles"),("Coconut Water","bottles"),("Fruit Smoothies","bottles"),("Rooh Afza Drink","litres")],
+ "Snacks":[("Samosa Packs","packs"),("Vegetable Rolls","packs"),("Potato Cutlets","pieces"),("Sandwich Packs","packs"),("Roasted Chickpeas","packs"),("Popcorn Bags","bags"),("Namkeen Packs","packs"),("Mini Pizzas","pieces"),("Pakora Boxes","boxes"),("Granola Snack Packs","packs")],
+ "Frozen Food":[("Frozen Peas","kg"),("Frozen Corn","kg"),("Frozen Parathas","packs"),("Frozen Kebabs","packs"),("Frozen Mixed Vegetables","kg"),("Frozen Nuggets","packs"),("Frozen Fries","kg"),("Frozen Fish Fillets","packs"),("Frozen Chicken Portions","packs"),("Frozen Fruit Packs","packs")],
+ "Canned & Preserved":[("Canned Beans","cans"),("Canned Corn","cans"),("Peach Slices","cans"),("Pineapple Slices","cans"),("Tomato Puree","jars"),("Pickle Jars","jars"),("Chickpea Cans","cans"),("Canned Peas","cans"),("Fruit Jam Jars","jars"),("Preserved Olives","jars")],
+ "Protein & Meat":[("Chicken Portions","kg"),("Egg Trays","trays"),("Beef Mince Packs","kg"),("Fish Portions","kg"),("Lentil Protein Packs","kg"),("Boiled Egg Packs","packs"),("Chicken Breast Packs","kg"),("Mutton Portions","kg"),("Tofu Packs","kg"),("Bean Protein Packs","kg")]
+ }
+ donations=[]; idx=101
+ for cat,items in examples.items():
+  for j,(item,unit) in enumerate(items):
+   h=3+((idx*7)%68)
+   donations.append({"id":f"FD-{idx}","donor":donors[(idx-101)%len(donors)],"item":item,"category":cat,"quantity":10+(idx%31),"unit":unit,"location":places[idx%len(places)],"expiry":future(h),"pickup_by":future(max(1,h-1)),"status":"Available"})
+   idx+=1
+ organizations=[
+ {"id":"ORG-01","name":"Demo Hope Shelter","type":"Shelter","location":"Garden Town","capacity":70,"occupied":25},
+ {"id":"ORG-02","name":"Demo Community Kitchen","type":"Community Kitchen","location":"Johar Town","capacity":60,"occupied":15},
+ {"id":"ORG-03","name":"Demo Food Bank","type":"Food Bank","location":"Model Town","capacity":100,"occupied":58},
+ {"id":"ORG-04","name":"Demo Care Centre","type":"NGO","location":"DHA","capacity":50,"occupied":10},
+ {"id":"ORG-05","name":"Demo Family Support","type":"Charity","location":"Wapda Town","capacity":45,"occupied":20},
+ {"id":"ORG-06","name":"Demo Rahma Welfare Centre","type":"Welfare Centre","location":"Gulberg","capacity":55,"occupied":12},
+ {"id":"ORG-07","name":"Demo Al-Khidmat Community Hub","type":"Community Hub","location":"Model Town","capacity":65,"occupied":18},
+ {"id":"ORG-08","name":"Demo Edhi Support Kitchen","type":"Support Kitchen","location":"DHA","capacity":80,"occupied":24},
+ {"id":"ORG-09","name":"Demo Helping Hands Shelter","type":"Shelter","location":"Garden Town","capacity":50,"occupied":9},
+ {"id":"ORG-10","name":"Demo Noor Food Centre","type":"Food Centre","location":"Faisal Town","capacity":45,"occupied":14},
+ {"id":"ORG-11","name":"Demo Umeed Foundation","type":"NGO","location":"Johar Town","capacity":70,"occupied":21},
+ {"id":"ORG-12","name":"Demo Insaniyat Welfare Trust","type":"Welfare Trust","location":"Iqbal Town","capacity":60,"occupied":16},
+ {"id":"ORG-13","name":"Demo Community Care Home","type":"Care Home","location":"Wapda Town","capacity":48,"occupied":11},
+ {"id":"ORG-14","name":"Demo Khana Ghar","type":"Community Kitchen","location":"Garden Town","capacity":75,"occupied":20},
+ {"id":"ORG-15","name":"Demo Hope & Health Centre","type":"NGO","location":"Model Town","capacity":58,"occupied":13}
+ ]
+ for o in organizations:
+  o["categories"]=CATS.copy(); o["pickup"]=True; o["preferences"]=CATS[:3]
+ return {"donations":donations,"organizations":organizations,"allocations":[]}
+
 DATA=seed()
 
 # Predefined academic demo accounts: 3 admins, 15 organizations, 30 donors.
@@ -39,7 +60,7 @@ DATA=seed()
 _ACCOUNT_ROWS = [
     ("admin01", "Admin@2026-01", "admin", "FoodLoop Main Admin", None),
     ("admin02", "Admin@2026-02", "admin", "FoodLoop Operations Admin", None),
-    ("admin03", "Admin@2026-03", "admin", "FoodLoop Support Admin", None),
+    ("admin03", "Admin@2026-03", "admin", "FoodLoop Reports Admin", None),
     ("org01", "Org@2026-01", "organization", "Demo Hope Shelter", "ORG-01"),
     ("org02", "Org@2026-02", "organization", "Demo Community Kitchen", "ORG-02"),
     ("org03", "Org@2026-03", "organization", "Demo Food Bank", "ORG-03"),
@@ -89,6 +110,8 @@ _ACCOUNT_ROWS = [
 DEMO_USERS = {}
 for _username, _password, _role, _name, _org_id in _ACCOUNT_ROWS:
     _account = {"password": generate_password_hash(_password), "role": _role, "name": _name}
+    if _role == "admin":
+        _account["admin_level"] = {"admin01":"owner","admin02":"manager","admin03":"reports"}[_username]
     if _role == "organization":
         _account["organization_id"] = _org_id
     elif _role == "donor":
@@ -184,7 +207,9 @@ def data():
  return jsonify(donations=donations,organizations=organizations,allocations=allocations,categories=CATS,available_count=len(ordered),demo=True,user=user)
 @app.get("/api/matches/<did>")
 @roles_required("admin","organization")
-def get_matches(did):
+def get_matches
+ # Support admin is report-only; it cannot run matching operations.
+ if session["user"]["role"]=="admin" and session["user"].get("admin_level")=="reports": return jsonify(error="This admin account has view-only report access."),403(did):
  d=next((x for x in DATA["donations"] if x["id"]==did),None)
  if not d: return jsonify(error="Donation not found"),404
  if not active(d): return jsonify(error="Expired, pickup deadline passed, or already allocated."),400
@@ -196,7 +221,8 @@ def get_matches(did):
 
 @app.post("/api/donations")
 @roles_required("donor","admin")
-def create_donation():
+def create_donation
+ if session["user"]["role"]=="admin" and session["user"].get("admin_level") not in ("owner","manager"): return jsonify(error="This admin account cannot manage food listings."),403():
  p=request.get_json(silent=True) or {}
  item=(p.get("item") or "").strip()
  category=(p.get("category") or "").strip()
@@ -225,7 +251,8 @@ def create_donation():
 
 @app.post("/api/allocate")
 @roles_required("admin","organization")
-def allocate():
+def allocate
+ if session["user"]["role"]=="admin" and session["user"].get("admin_level")=="reports": return jsonify(error="This admin account has view-only report access."),403():
  p=request.get_json(silent=True) or {}
  did=p.get("donation_id"); oid=p.get("organization_id")
  try: quantity=int(p.get("quantity"))
