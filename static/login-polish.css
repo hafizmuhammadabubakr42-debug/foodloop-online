@@ -1,0 +1,38 @@
+/* FoodLoop login page polish */
+.login-page{min-height:100vh;background:radial-gradient(ellipse at 12% 8%,#e2f1e7 0,transparent 34%),radial-gradient(ellipse at 90% 88%,#e8f4ec 0,transparent 30%),#f5f8f6;padding:24px}
+.login-shell{max-width:1160px;min-height:calc(100vh - 48px);border:1px solid #e5eee7;border-radius:24px;overflow:hidden;box-shadow:0 24px 80px #123c2514}
+.login-brand-panel{position:relative;isolation:isolate;padding:48px 52px;background:linear-gradient(145deg,#e8f4eb 0%,#f7fbf8 72%);overflow:hidden}
+.login-brand-panel:after{content:"";position:absolute;z-index:-1;width:390px;height:390px;border:1px solid #cfe4d5;border-radius:50%;right:-155px;bottom:-165px;box-shadow:0 0 0 28px #dceee233,0 0 0 58px #dceee222}
+.login-brand-panel .brand{font-size:25px;letter-spacing:-1.1px}
+.login-message{position:relative;z-index:1;max-width:440px}
+.login-message .hero-kicker,.login-card>.hero-kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #d9eade;border-radius:30px;background:#ffffffa8;font-size:9px;letter-spacing:1.35px}
+.login-message h1{font-size:clamp(34px,4vw,49px);line-height:1.1;letter-spacing:-2px;margin:18px 0 14px}
+.login-message p{max-width:390px;font-size:13px;line-height:1.85;color:#63766a}
+.login-benefits{gap:12px;margin-top:27px}
+.login-benefits span{display:flex;align-items:center;gap:10px;font-size:11px}
+.login-benefits span:before{content:"✓";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#d9eee0;color:#14744e;font-weight:900}
+.login-foot{position:relative;z-index:1}
+.login-form-panel{padding:42px 36px;background:linear-gradient(180deg,#fff,#fcfefd)}
+.login-card{max-width:420px}
+.login-icon{width:48px;height:48px;border-radius:15px;box-shadow:0 7px 18px #187c571c;font-size:24px;margin-bottom:18px}
+.login-card h2{font-size:29px;letter-spacing:-.9px;margin:12px 0 7px}
+.login-subtitle{font-size:12px;line-height:1.7;margin-bottom:22px}
+.login-form{gap:8px}
+.login-form label{font-size:9px;letter-spacing:1.15px;color:#66796d;margin-top:10px}
+.login-form input{height:47px;padding:0 14px;border:1px solid #e0e9e3;border-radius:10px;background:#fbfdfb;font-size:12px;transition:border .18s,box-shadow .18s,background .18s}
+.login-form input:focus{background:#fff;border-color:#58a17a;box-shadow:0 0 0 4px #187c5712}
+.password-wrap button{top:8px;right:9px;border-radius:6px}
+.password-wrap button:hover{background:#edf6f0}
+.login-submit{height:48px;margin-top:14px;padding:0 17px;border-radius:10px;background:linear-gradient(100deg,#176f4d,#229365);box-shadow:0 8px 18px #187c5724;font-size:12px;transition:transform .18s,box-shadow .18s,filter .18s}
+.login-submit:hover{transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 11px 22px #187c5730}
+.demo-accounts{margin-top:23px;padding:15px;border:1px solid #e7eee9;border-radius:14px;background:#fbfdfb}
+.demo-heading{align-items:center;margin-bottom:10px}
+.demo-heading b{font-size:11px;color:#263b30}
+.demo-heading span{font-size:9px}
+.credential{padding:11px 0;gap:7px}
+.credential code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:9px;background:#f0f6f1;color:#315d45}
+.credential button{min-width:43px;border:1px solid #dcebe0;border-radius:7px;background:#eaf5ed;transition:background .15s,transform .15s}
+.credential button:hover{background:#dcefe2;transform:translateY(-1px)}
+.login-disclaimer{font-size:9px;line-height:1.7;color:#8a978f}
+@media(max-width:760px){.login-page{padding:0;background:#f5f8f6}.login-shell{min-height:100vh;border:0;border-radius:0;box-shadow:none}.login-brand-panel{padding:23px 21px 19px}.login-brand-panel:after{width:250px;height:250px;right:-135px;bottom:-145px}.login-message{margin:27px 0 22px}.login-message h1{font-size:31px;letter-spacing:-1.2px;margin:12px 0}.login-message p{font-size:11px;line-height:1.7}.login-benefits{grid-template-columns:1fr;gap:7px;margin-top:15px}.login-benefits span{font-size:10px}.login-foot{font-size:9px}.login-form-panel{padding:27px 17px 34px}.login-card{max-width:460px}.login-card h2{font-size:25px}.demo-accounts{margin-top:20px;padding:12px}.credential{grid-template-columns:minmax(0,1fr) auto auto;gap:6px}.credential>div{grid-column:1/-1}.credential code{font-size:9px}.credential button{padding:7px 10px}}
+@media(max-width:380px){.login-page{padding:0}.login-brand-panel{padding-left:16px;padding-right:16px}.login-form-panel{padding-left:13px;padding-right:13px}.credential code{font-size:8px}.demo-heading{gap:4px}}
