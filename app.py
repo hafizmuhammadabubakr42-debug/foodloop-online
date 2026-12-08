@@ -129,6 +129,36 @@ def get_matches(did):
   if session["user"]["role"]=="organization": matches=[m for m in matches if m["organization"]["id"]==session["user"].get("organization_id")]
   return jsonify(donation=d,matches=matches,engine="C++17")
  except Exception as e: return jsonify(error=str(e)),500
+
+@app.post("/api/donations")
+@roles_required("donor","admin")
+def create_donation():
+ p=request.get_json(silent=True) or {}
+ item=(p.get("item") or "").strip()
+ category=(p.get("category") or "").strip()
+ unit=(p.get("unit") or "").strip()
+ location=(p.get("location") or "").strip()
+ try:
+  quantity=int(p.get("quantity"))
+  expiry=dt(p.get("expiry"))
+  pickup_by=dt(p.get("pickup_by"))
+ except (TypeError,ValueError):
+  return jsonify(error="Please enter a valid quantity and both deadlines."),400
+ now=datetime.now(timezone.utc)
+ if not item or len(item)>80 or category not in CATS or not unit or len(unit)>20 or location not in {x for edge in EDGES for x in edge[:2]}:
+  return jsonify(error="Please complete all fields using a valid category and Lahore demo location."),400
+ if quantity<=0 or quantity>10000:
+  return jsonify(error="Quantity must be between 1 and 10000."),400
+ if expiry<=now or pickup_by<=now or pickup_by>expiry:
+  return jsonify(error="Both deadlines must be in the future, and pickup deadline cannot be later than expiry."),400
+ donor=session["user"].get("donor") or "Demo Admin Added"
+ with LOCK:
+  nums=[int(x["id"].split("-")[1]) for x in DATA["donations"] if x["id"].startswith("FD-") and x["id"].split("-")[1].isdigit()]
+  did=f"FD-{max(nums+[100])+1}"
+  record={"id":did,"donor":donor,"item":item,"category":category,"quantity":quantity,"unit":unit,"location":location,"expiry":expiry.isoformat(),"pickup_by":pickup_by.isoformat(),"status":"Available"}
+  DATA["donations"].append(record)
+ return jsonify(success=True,donation=record),201
+
 @app.post("/api/allocate")
 @roles_required("admin","organization")
 def allocate():
