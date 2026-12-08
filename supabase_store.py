@@ -73,3 +73,8 @@ def save_allocation(record):
     }
     _request("POST", "allocation_history", payload)
     return record
+
+
+def clear_allocations():
+    """Clear demo allocation history when the owner resets the demo."""
+    _request("DELETE", "allocation_history?allocation_id=not.is.null")
