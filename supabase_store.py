@@ -21,7 +21,6 @@ def _request(method, path, payload=None):
     body = None if payload is None else json.dumps(payload).encode("utf-8")
     headers = {
         "apikey": key,
-        "Authorization": "Bearer " + key,
         "Content-Type": "application/json",
         "Accept": "application/json",
     }
