@@ -2,7 +2,7 @@ from flask import Flask, jsonify, render_template, request, session, redirect, u
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import subprocess, threading, os, uuid
-from supabase_store import configured as supabase_configured, list_allocations as supabase_list_allocations, save_allocation as supabase_save_allocation
+from supabase_store import configured as supabase_configured, list_allocations as supabase_list_allocations, save_allocation as supabase_save_allocation, clear_allocations as supabase_clear_allocations
 from functools import wraps
 from werkzeug.security import check_password_hash, generate_password_hash
 app=Flask(__name__); app.secret_key=os.environ.get("SECRET_KEY", "foodloop-academic-demo-change-before-production"); ROOT=Path(__file__).resolve().parent; SRC=ROOT/"cpp/foodloop_engine.cpp"; BIN=ROOT/"foodloop_engine"; LOCK=threading.Lock()
@@ -50,6 +50,26 @@ def seed():
  return {"donations":donations,"organizations":organizations,"allocations":[]}
 
 DATA=seed()
+_APPLIED_ALLOCATION_IDS=set()
+
+def sync_persisted_allocations():
+ # Rebuild allocation effects on this serverless instance from the durable audit log.
+ if not supabase_configured():
+  return
+ rows=supabase_list_allocations("admin",{})
+ for rec in rows:
+  aid=rec.get("id")
+  if not aid or aid in _APPLIED_ALLOCATION_IDS:
+   continue
+  donation=next((x for x in DATA["donations"] if x["id"]==rec.get("donation_id")),None)
+  organization=next((x for x in DATA["organizations"] if x["name"]==rec.get("organization")),None)
+  qty=int(float(rec.get("quantity") or 0))
+  if donation and organization and qty>0:
+   donation["quantity"]=max(0,donation["quantity"]-qty)
+   if donation["quantity"]==0:
+    donation["status"]="Allocated"
+   organization["occupied"]=min(organization["capacity"],organization["occupied"]+qty)
+  _APPLIED_ALLOCATION_IDS.add(aid)
 
 # Predefined academic demo accounts: 3 admins, 10 organizations, 30 donors.
 # Passwords are intentionally demo-only; see DEMO_ACCOUNT_CREDENTIALS.csv.
@@ -190,6 +210,7 @@ def data():
  donations=DATA["donations"]; organizations=DATA["organizations"]; allocations=DATA["allocations"]
  try:
   if supabase_configured():
+   sync_persisted_allocations()
    allocations=supabase_list_allocations(role,user)
  except Exception as e:
   app.logger.exception("Could not load Supabase allocation history")
@@ -282,6 +303,7 @@ def allocate():
   if d["quantity"]==0: d["status"]="Allocated"
   o["occupied"]+=quantity
   DATA["allocations"].append(rec)
+  _APPLIED_ALLOCATION_IDS.add(rec["id"])
   return jsonify(success=True,allocation=rec,remaining_quantity=d["quantity"],donation_status=d["status"])
 
 @app.post("/api/reset")
@@ -290,6 +312,13 @@ def reset():
  if session["user"].get("admin_level")!="owner":
   return jsonify(error="Only the main admin can reset demo data."),403
  global DATA
+ if supabase_configured():
+  try:
+   supabase_clear_allocations()
+  except Exception as e:
+   app.logger.exception("Could not clear Supabase demo allocation history")
+   return jsonify(error="Demo reset was not completed because allocation history could not be cleared. "+str(e)),503
  DATA=seed()
+ _APPLIED_ALLOCATION_IDS.clear()
  return jsonify(success=True,message="Demo records reset")
 if __name__=="__main__": app.run(host="0.0.0.0",port=int(os.environ.get("PORT",5000)))
