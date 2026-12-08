@@ -207,38 +207,35 @@ def data():
  return jsonify(donations=donations,organizations=organizations,allocations=allocations,categories=CATS,available_count=len(ordered),demo=True,user=user)
 @app.get("/api/matches/<did>")
 @roles_required("admin","organization")
-def get_matches
- # Support admin is report-only; it cannot run matching operations.
- if session["user"]["role"]=="admin" and session["user"].get("admin_level")=="reports": return jsonify(error="This admin account has view-only report access."),403(did):
+def get_matches(did):
+ if session["user"]["role"]=="admin" and session["user"].get("admin_level")=="reports":
+  return jsonify(error="This admin account has view-only report access."),403
  d=next((x for x in DATA["donations"] if x["id"]==did),None)
  if not d: return jsonify(error="Donation not found"),404
  if not active(d): return jsonify(error="Expired, pickup deadline passed, or already allocated."),400
  try:
   matches=ranked_matches(d)
-  if session["user"]["role"]=="organization": matches=[m for m in matches if m["organization"]["id"]==session["user"].get("organization_id")]
+  if session["user"]["role"]=="organization":
+   matches=[m for m in matches if m["organization"]["id"]==session["user"].get("organization_id")]
   return jsonify(donation=d,matches=matches,engine="C++17")
  except Exception as e: return jsonify(error=str(e)),500
 
 @app.post("/api/donations")
 @roles_required("donor","admin")
-def create_donation
- if session["user"]["role"]=="admin" and session["user"].get("admin_level") not in ("owner","manager"): return jsonify(error="This admin account cannot manage food listings."),403():
+def create_donation():
+ if session["user"]["role"]=="admin" and session["user"].get("admin_level") not in ("owner","manager"):
+  return jsonify(error="This admin account cannot manage food listings."),403
  p=request.get_json(silent=True) or {}
- item=(p.get("item") or "").strip()
- category=(p.get("category") or "").strip()
- unit=(p.get("unit") or "").strip()
- location=(p.get("location") or "").strip()
+ item=(p.get("item") or "").strip(); category=(p.get("category") or "").strip()
+ unit=(p.get("unit") or "").strip(); location=(p.get("location") or "").strip()
  try:
-  quantity=int(p.get("quantity"))
-  expiry=dt(p.get("expiry"))
-  pickup_by=dt(p.get("pickup_by"))
+  quantity=int(p.get("quantity")); expiry=dt(p.get("expiry")); pickup_by=dt(p.get("pickup_by"))
  except (TypeError,ValueError):
   return jsonify(error="Please enter a valid quantity and both deadlines."),400
  now=datetime.now(timezone.utc)
  if not item or len(item)>80 or category not in CATS or not unit or len(unit)>20 or location not in {x for edge in EDGES for x in edge[:2]}:
   return jsonify(error="Please complete all fields using a valid category and Lahore demo location."),400
- if quantity<=0 or quantity>10000:
-  return jsonify(error="Quantity must be between 1 and 10000."),400
+ if quantity<=0 or quantity>10000: return jsonify(error="Quantity must be between 1 and 10000."),400
  if expiry<=now or pickup_by<=now or pickup_by>expiry:
   return jsonify(error="Both deadlines must be in the future, and pickup deadline cannot be later than expiry."),400
  donor=session["user"].get("donor") or "Demo Admin Added"
@@ -251,10 +248,10 @@ def create_donation
 
 @app.post("/api/allocate")
 @roles_required("admin","organization")
-def allocate
- if session["user"]["role"]=="admin" and session["user"].get("admin_level")=="reports": return jsonify(error="This admin account has view-only report access."),403():
- p=request.get_json(silent=True) or {}
- did=p.get("donation_id"); oid=p.get("organization_id")
+def allocate():
+ if session["user"]["role"]=="admin" and session["user"].get("admin_level")=="reports":
+  return jsonify(error="This admin account has view-only report access."),403
+ p=request.get_json(silent=True) or {}; did=p.get("donation_id"); oid=p.get("organization_id")
  try: quantity=int(p.get("quantity"))
  except (TypeError,ValueError): return jsonify(error="Please enter a valid allocation quantity."),400
  d=next((x for x in DATA["donations"] if x["id"]==did),None)
@@ -282,6 +279,9 @@ def allocate
 @app.post("/api/reset")
 @roles_required("admin")
 def reset():
- if session["user"].get("admin_level")!="owner": return jsonify(error="Only the main admin can reset demo data."),403
- global DATA; DATA=seed(); return jsonify(success=True,message="Demo records reset")
+ if session["user"].get("admin_level")!="owner":
+  return jsonify(error="Only the main admin can reset demo data."),403
+ global DATA
+ DATA=seed()
+ return jsonify(success=True,message="Demo records reset")
 if __name__=="__main__": app.run(host="0.0.0.0",port=int(os.environ.get("PORT",5000)))
