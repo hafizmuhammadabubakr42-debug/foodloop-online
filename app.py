@@ -22,16 +22,16 @@ def seed():
  {"id":"ORG-03","name":"Demo Food Bank","type":"Food Bank","location":"Model Town","categories":["Bakery","Dairy","Fruits","Vegetables","Packaged Food"],"capacity":100,"occupied":58,"pickup":True,"preferences":["Fruits","Dairy"]},
  {"id":"ORG-04","name":"Demo Care Centre","type":"NGO","location":"DHA","categories":["Bakery","Meals","Dairy","Packaged Food"],"capacity":50,"occupied":10,"pickup":False,"preferences":["Dairy"]},
  {"id":"ORG-05","name":"Demo Family Support","type":"Charity","location":"Wapda Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":20,"pickup":True,"preferences":["Vegetables","Fruits"]},
- {"id":"ORG-06","name":"Demo Rahma Welfare Centre","type":"Welfare Centre","location":"Gulberg","categories":["Bakery","Meals","Fruits"],"capacity":55,"occupied":12,"pickup":true,"preferences":["Bakery","Meals"]},
- {"id":"ORG-07","name":"Demo Al-Khidmat Community Hub","type":"Community Hub","location":"Model Town","categories":["Meals","Vegetables","Dairy"],"capacity":65,"occupied":18,"pickup":true,"preferences":["Meals","Vegetables"]},
- {"id":"ORG-08","name":"Demo Edhi Support Kitchen","type":"Support Kitchen","location":"DHA","categories":["Bakery","Dairy","Fruits","Packaged Food"],"capacity":80,"occupied":24,"pickup":true,"preferences":["Fruits","Dairy"]},
- {"id":"ORG-09","name":"Demo Helping Hands Shelter","type":"Shelter","location":"Garden Town","categories":["Bakery","Meals","Vegetables"],"capacity":50,"occupied":9,"pickup":true,"preferences":["Bakery","Vegetables"]},
- {"id":"ORG-10","name":"Demo Noor Food Centre","type":"Food Centre","location":"Faisal Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":14,"pickup":true,"preferences":["Vegetables","Fruits"]},
- {"id":"ORG-11","name":"Demo Umeed Foundation","type":"NGO","location":"Johar Town","categories":["Bakery","Meals","Dairy"],"capacity":70,"occupied":21,"pickup":false,"preferences":["Meals","Dairy"]},
- {"id":"ORG-12","name":"Demo Insaniyat Welfare Trust","type":"Welfare Trust","location":"Iqbal Town","categories":["Fruits","Vegetables","Dairy"],"capacity":60,"occupied":16,"pickup":true,"preferences":["Fruits","Vegetables"]},
- {"id":"ORG-13","name":"Demo Community Care Home","type":"Care Home","location":"Wapda Town","categories":["Bakery","Meals","Packaged Food"],"capacity":48,"occupied":11,"pickup":true,"preferences":["Bakery","Meals"]},
- {"id":"ORG-14","name":"Demo Khana Ghar","type":"Community Kitchen","location":"Garden Town","categories":["Meals","Vegetables","Dairy","Fruits"],"capacity":75,"occupied":20,"pickup":true,"preferences":["Meals","Vegetables"]},
- {"id":"ORG-15","name":"Demo Hope & Health Centre","type":"NGO","location":"Model Town","categories":["Bakery","Dairy","Packaged Food"],"capacity":58,"occupied":13,"pickup":true,"preferences":["Dairy","Packaged Food"]}],"allocations":[]}
+ {"id":"ORG-06","name":"Demo Rahma Welfare Centre","type":"Welfare Centre","location":"Gulberg","categories":["Bakery","Meals","Fruits"],"capacity":55,"occupied":12,"pickup":True,"preferences":["Bakery","Meals"]},
+ {"id":"ORG-07","name":"Demo Al-Khidmat Community Hub","type":"Community Hub","location":"Model Town","categories":["Meals","Vegetables","Dairy"],"capacity":65,"occupied":18,"pickup":True,"preferences":["Meals","Vegetables"]},
+ {"id":"ORG-08","name":"Demo Edhi Support Kitchen","type":"Support Kitchen","location":"DHA","categories":["Bakery","Dairy","Fruits","Packaged Food"],"capacity":80,"occupied":24,"pickup":True,"preferences":["Fruits","Dairy"]},
+ {"id":"ORG-09","name":"Demo Helping Hands Shelter","type":"Shelter","location":"Garden Town","categories":["Bakery","Meals","Vegetables"],"capacity":50,"occupied":9,"pickup":True,"preferences":["Bakery","Vegetables"]},
+ {"id":"ORG-10","name":"Demo Noor Food Centre","type":"Food Centre","location":"Faisal Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":14,"pickup":True,"preferences":["Vegetables","Fruits"]},
+ {"id":"ORG-11","name":"Demo Umeed Foundation","type":"NGO","location":"Johar Town","categories":["Bakery","Meals","Dairy"],"capacity":70,"occupied":21,"pickup":False,"preferences":["Meals","Dairy"]},
+ {"id":"ORG-12","name":"Demo Insaniyat Welfare Trust","type":"Welfare Trust","location":"Iqbal Town","categories":["Fruits","Vegetables","Dairy"],"capacity":60,"occupied":16,"pickup":True,"preferences":["Fruits","Vegetables"]},
+ {"id":"ORG-13","name":"Demo Community Care Home","type":"Care Home","location":"Wapda Town","categories":["Bakery","Meals","Packaged Food"],"capacity":48,"occupied":11,"pickup":True,"preferences":["Bakery","Meals"]},
+ {"id":"ORG-14","name":"Demo Khana Ghar","type":"Community Kitchen","location":"Garden Town","categories":["Meals","Vegetables","Dairy","Fruits"],"capacity":75,"occupied":20,"pickup":True,"preferences":["Meals","Vegetables"]},
+ {"id":"ORG-15","name":"Demo Hope & Health Centre","type":"NGO","location":"Model Town","categories":["Bakery","Dairy","Packaged Food"],"capacity":58,"occupied":13,"pickup":True,"preferences":["Dairy","Packaged Food"]}],"allocations":[]}
 DATA=seed()
 
 # Predefined academic demo accounts: 3 admins, 15 organizations, 30 donors.
