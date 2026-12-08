@@ -21,15 +21,79 @@ def seed():
  {"id":"ORG-02","name":"Demo Community Kitchen","type":"Community Kitchen","location":"Johar Town","categories":["Meals","Vegetables","Dairy"],"capacity":60,"occupied":15,"pickup":True,"preferences":["Meals","Vegetables"]},
  {"id":"ORG-03","name":"Demo Food Bank","type":"Food Bank","location":"Model Town","categories":["Bakery","Dairy","Fruits","Vegetables","Packaged Food"],"capacity":100,"occupied":58,"pickup":True,"preferences":["Fruits","Dairy"]},
  {"id":"ORG-04","name":"Demo Care Centre","type":"NGO","location":"DHA","categories":["Bakery","Meals","Dairy","Packaged Food"],"capacity":50,"occupied":10,"pickup":False,"preferences":["Dairy"]},
- {"id":"ORG-05","name":"Demo Family Support","type":"Charity","location":"Wapda Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":20,"pickup":True,"preferences":["Vegetables","Fruits"]}],"allocations":[]}
+ {"id":"ORG-05","name":"Demo Family Support","type":"Charity","location":"Wapda Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":20,"pickup":True,"preferences":["Vegetables","Fruits"]},
+ {"id":"ORG-06","name":"Demo Rahma Welfare Centre","type":"Welfare Centre","location":"Gulberg","categories":["Bakery","Meals","Fruits"],"capacity":55,"occupied":12,"pickup":true,"preferences":["Bakery","Meals"]},
+ {"id":"ORG-07","name":"Demo Al-Khidmat Community Hub","type":"Community Hub","location":"Model Town","categories":["Meals","Vegetables","Dairy"],"capacity":65,"occupied":18,"pickup":true,"preferences":["Meals","Vegetables"]},
+ {"id":"ORG-08","name":"Demo Edhi Support Kitchen","type":"Support Kitchen","location":"DHA","categories":["Bakery","Dairy","Fruits","Packaged Food"],"capacity":80,"occupied":24,"pickup":true,"preferences":["Fruits","Dairy"]},
+ {"id":"ORG-09","name":"Demo Helping Hands Shelter","type":"Shelter","location":"Garden Town","categories":["Bakery","Meals","Vegetables"],"capacity":50,"occupied":9,"pickup":true,"preferences":["Bakery","Vegetables"]},
+ {"id":"ORG-10","name":"Demo Noor Food Centre","type":"Food Centre","location":"Faisal Town","categories":["Fruits","Vegetables","Packaged Food"],"capacity":45,"occupied":14,"pickup":true,"preferences":["Vegetables","Fruits"]},
+ {"id":"ORG-11","name":"Demo Umeed Foundation","type":"NGO","location":"Johar Town","categories":["Bakery","Meals","Dairy"],"capacity":70,"occupied":21,"pickup":false,"preferences":["Meals","Dairy"]},
+ {"id":"ORG-12","name":"Demo Insaniyat Welfare Trust","type":"Welfare Trust","location":"Iqbal Town","categories":["Fruits","Vegetables","Dairy"],"capacity":60,"occupied":16,"pickup":true,"preferences":["Fruits","Vegetables"]},
+ {"id":"ORG-13","name":"Demo Community Care Home","type":"Care Home","location":"Wapda Town","categories":["Bakery","Meals","Packaged Food"],"capacity":48,"occupied":11,"pickup":true,"preferences":["Bakery","Meals"]},
+ {"id":"ORG-14","name":"Demo Khana Ghar","type":"Community Kitchen","location":"Garden Town","categories":["Meals","Vegetables","Dairy","Fruits"],"capacity":75,"occupied":20,"pickup":true,"preferences":["Meals","Vegetables"]},
+ {"id":"ORG-15","name":"Demo Hope & Health Centre","type":"NGO","location":"Model Town","categories":["Bakery","Dairy","Packaged Food"],"capacity":58,"occupied":13,"pickup":true,"preferences":["Dairy","Packaged Food"]}],"allocations":[]}
 DATA=seed()
 
-# Predefined academic demo accounts. No public signup is provided.
-DEMO_USERS={
- "admin":{"password":generate_password_hash("Admin@123"),"role":"admin","name":"FoodLoop Admin"},
- "donor1":{"password":generate_password_hash("Donor@123"),"role":"donor","name":"Demo Sunrise Bakery","donor":"Demo Sunrise Bakery"},
- "org1":{"password":generate_password_hash("Org@123"),"role":"organization","name":"Demo Community Kitchen","organization_id":"ORG-02"}
-}
+# Predefined academic demo accounts: 3 admins, 15 organizations, 30 donors.
+# Passwords are intentionally demo-only; see DEMO_ACCOUNT_CREDENTIALS.csv.
+_ACCOUNT_ROWS = [
+    ("admin01", "Admin@2026-01", "admin", "FoodLoop Main Admin", None),
+    ("admin02", "Admin@2026-02", "admin", "FoodLoop Operations Admin", None),
+    ("admin03", "Admin@2026-03", "admin", "FoodLoop Support Admin", None),
+    ("org01", "Org@2026-01", "organization", "Demo Hope Shelter", "ORG-01"),
+    ("org02", "Org@2026-02", "organization", "Demo Community Kitchen", "ORG-02"),
+    ("org03", "Org@2026-03", "organization", "Demo Food Bank", "ORG-03"),
+    ("org04", "Org@2026-04", "organization", "Demo Care Centre", "ORG-04"),
+    ("org05", "Org@2026-05", "organization", "Demo Family Support", "ORG-05"),
+    ("org06", "Org@2026-06", "organization", "Demo Rahma Welfare Centre", "ORG-06"),
+    ("org07", "Org@2026-07", "organization", "Demo Al-Khidmat Community Hub", "ORG-07"),
+    ("org08", "Org@2026-08", "organization", "Demo Edhi Support Kitchen", "ORG-08"),
+    ("org09", "Org@2026-09", "organization", "Demo Helping Hands Shelter", "ORG-09"),
+    ("org10", "Org@2026-10", "organization", "Demo Noor Food Centre", "ORG-10"),
+    ("org11", "Org@2026-11", "organization", "Demo Umeed Foundation", "ORG-11"),
+    ("org12", "Org@2026-12", "organization", "Demo Insaniyat Welfare Trust", "ORG-12"),
+    ("org13", "Org@2026-13", "organization", "Demo Community Care Home", "ORG-13"),
+    ("org14", "Org@2026-14", "organization", "Demo Khana Ghar", "ORG-14"),
+    ("org15", "Org@2026-15", "organization", "Demo Hope & Health Centre", "ORG-15"),
+    ("donor01", "Donor@2026-01", "donor", "Demo Sunrise Bakery", None),
+    ("donor02", "Donor@2026-02", "donor", "Demo Green Basket", None),
+    ("donor03", "Donor@2026-03", "donor", "Demo City Kitchen", None),
+    ("donor04", "Donor@2026-04", "donor", "Demo Dairy Corner", None),
+    ("donor05", "Donor@2026-05", "donor", "Demo Veg Mart", None),
+    ("donor06", "Donor@2026-06", "donor", "Demo Snack House", None),
+    ("donor07", "Donor@2026-07", "donor", "Demo Fresh Mart", None),
+    ("donor08", "Donor@2026-08", "donor", "Demo Daily Bakes", None),
+    ("donor09", "Donor@2026-09", "donor", "Demo Family Restaurant", None),
+    ("donor10", "Donor@2026-10", "donor", "Demo Lahore Bakers", None),
+    ("donor11", "Donor@2026-11", "donor", "Demo Green Harvest", None),
+    ("donor12", "Donor@2026-12", "donor", "Demo Meal Share", None),
+    ("donor13", "Donor@2026-13", "donor", "Demo Sweet Oven", None),
+    ("donor14", "Donor@2026-14", "donor", "Demo Farm Fresh", None),
+    ("donor15", "Donor@2026-15", "donor", "Demo Healthy Kitchen", None),
+    ("donor16", "Donor@2026-16", "donor", "Demo Food Point", None),
+    ("donor17", "Donor@2026-17", "donor", "Demo Fresh Choice", None),
+    ("donor18", "Donor@2026-18", "donor", "Demo Urban Bakery", None),
+    ("donor19", "Donor@2026-19", "donor", "Demo Dairy Delight", None),
+    ("donor20", "Donor@2026-20", "donor", "Demo Veggie World", None),
+    ("donor21", "Donor@2026-21", "donor", "Demo Community Meals", None),
+    ("donor22", "Donor@2026-22", "donor", "Demo Harvest Hub", None),
+    ("donor23", "Donor@2026-23", "donor", "Demo Bakers Street", None),
+    ("donor24", "Donor@2026-24", "donor", "Demo Nourish Foods", None),
+    ("donor25", "Donor@2026-25", "donor", "Demo Sunrise Cafe", None),
+    ("donor26", "Donor@2026-26", "donor", "Demo Organic Basket", None),
+    ("donor27", "Donor@2026-27", "donor", "Demo Tasty Corner", None),
+    ("donor28", "Donor@2026-28", "donor", "Demo Fresh Express", None),
+    ("donor29", "Donor@2026-29", "donor", "Demo Good Food Store", None),
+    ("donor30", "Donor@2026-30", "donor", "Demo Hope Foods", None)
+]
+DEMO_USERS = {}
+for _username, _password, _role, _name, _org_id in _ACCOUNT_ROWS:
+    _account = {"password": generate_password_hash(_password), "role": _role, "name": _name}
+    if _role == "organization":
+        _account["organization_id"] = _org_id
+    elif _role == "donor":
+        _account["donor"] = _name
+    DEMO_USERS[_username] = _account
 def login_required(fn):
  @wraps(fn)
  def wrapped(*args,**kwargs):
