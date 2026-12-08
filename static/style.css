@@ -189,3 +189,7 @@ tbody tr:hover{background:#fbfdfb}
  .allocation-modal{padding:22px 18px;border-radius:15px}
  .allocation-modal h3{font-size:20px}
 }
+
+
+/* Expand/collapse control for the complete food-category collection */
+.category-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 14px;padding:15px 17px;background:#fff;border:1px solid #e5ece7;border-radius:12px;box-shadow:0 3px 14px #173d2505}.category-toggle-row>div{display:grid;gap:4px}.category-toggle-row b{font:800 13px Manrope;color:#20372b}.category-toggle-row small{font-size:10px;color:#87948c}.category-toggle-row .btn{white-space:nowrap;min-height:39px;padding:0 15px}@media(max-width:480px){.category-toggle-row{padding:12px;align-items:flex-start;flex-direction:column}.category-toggle-row .btn{width:100%}}
